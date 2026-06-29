@@ -102,8 +102,3 @@ struct MenuBarView: View {
         .frame(width: 220)
     }
 }
-
-// Stub for Task 6 (SettingsWindow implemented in Task 7)
-enum SettingsWindow {
-    static func show(settings: SettingsManager) {}
-}
