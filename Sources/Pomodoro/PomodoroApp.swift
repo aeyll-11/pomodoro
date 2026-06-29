@@ -7,7 +7,7 @@ struct PomodoroApp: App {
     @State private var settingsManager: SettingsManager
     @State private var notificationManager: NotificationManager
     @State private var showWidget = false
-    // panelController will be wired in Task 6 (FloatingPanelController)
+    @State private var panelController: FloatingPanelController?
 
     init() {
         let settings = SettingsManager()
@@ -35,6 +35,16 @@ struct PomodoroApp: App {
                 showWidget: $showWidget
             )
             .modelContainer(for: PomodoroSession.self)
+            .onChange(of: showWidget) { _, visible in
+                if visible {
+                    if panelController == nil {
+                        panelController = FloatingPanelController()
+                    }
+                    panelController?.show(timerManager: timerManager)
+                } else {
+                    panelController?.close()
+                }
+            }
         } label: {
             HStack(spacing: 4) {
                 Image(systemName: "circle.fill")
