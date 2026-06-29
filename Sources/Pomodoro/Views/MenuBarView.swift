@@ -91,6 +91,10 @@ struct MenuBarView: View {
                     SettingsWindow.show(settings: settings)
                 }
                 Spacer()
+                Button("Stats") {
+                    StatsWindow.show()
+                }
+                Spacer()
                 Button("Quit") {
                     NSApplication.shared.terminate(nil)
                 }

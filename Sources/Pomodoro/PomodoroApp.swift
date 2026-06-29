@@ -6,6 +6,7 @@ struct PomodoroApp: App {
     @State private var timerManager: TimerManager
     @State private var settingsManager: SettingsManager
     @State private var notificationManager: NotificationManager
+    @State private var sessionRecorder: SessionRecorder?
     @State private var showWidget = false
     @State private var panelController: FloatingPanelController?
 
@@ -14,17 +15,16 @@ struct PomodoroApp: App {
         let timer = TimerManager(settings: settings)
         let notifications = NotificationManager(settings: settings)
 
-        timer.onPhaseComplete = { [weak notifications] phase in
-            guard let notifications else { return }
-            let nextPhase: TimerPhase = phase == .work ? .shortBreak : .work
-            notifications.sendPhaseComplete(phase: phase, nextPhase: nextPhase)
-        }
-
         notifications.requestPermission()
 
         _timerManager = State(initialValue: timer)
         _settingsManager = State(initialValue: settings)
         _notificationManager = State(initialValue: notifications)
+        _sessionRecorder = State(initialValue: SessionRecorder(
+            timerManager: timer,
+            notificationManager: notifications,
+            settings: settings
+        ))
     }
 
     var body: some Scene {
@@ -57,5 +57,35 @@ struct PomodoroApp: App {
             }
         }
         .menuBarExtraStyle(.window)
+    }
+}
+
+@Observable
+final class SessionRecorder {
+    private var modelContainer: ModelContainer?
+
+    init(timerManager: TimerManager, notificationManager: NotificationManager, settings: SettingsManager) {
+        let container = try? ModelContainer(for: PomodoroSession.self)
+        self.modelContainer = container
+
+        timerManager.onPhaseComplete = { phase in
+            let nextPhase: TimerPhase = phase.isBreak ? .work : .shortBreak
+            notificationManager.sendPhaseComplete(phase: phase, nextPhase: nextPhase)
+
+            if phase == .work {
+                Task { @MainActor in
+                    guard let context = container?.mainContext else { return }
+                    let session = PomodoroSession(
+                        startDate: Date(),
+                        duration: settings.activePreset.workDuration,
+                        phase: .work,
+                        completed: true,
+                        presetName: settings.activePreset.name
+                    )
+                    context.insert(session)
+                    try? context.save()
+                }
+            }
+        }
     }
 }
