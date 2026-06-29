@@ -49,6 +49,20 @@ struct FloatingWidgetView: View {
                 timer.start()
             }
         }
+        .contextMenu {
+            if timer.phase == .idle {
+                Button("Start") { timer.start() }
+            } else {
+                if timer.isRunning {
+                    Button("Pause") { timer.pause() }
+                } else {
+                    Button("Resume") { timer.resume() }
+                }
+                Button("Skip") { timer.skip() }
+                Divider()
+                Button("Reset") { timer.reset() }
+            }
+        }
         .onChange(of: timer.phase) { _, _ in
             withAnimation(.easeInOut(duration: 0.3).repeatCount(3, autoreverses: true)) {
                 isPulsing = true
