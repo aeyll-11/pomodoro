@@ -1,8 +1,56 @@
 import SwiftUI
+import AppKit
+
+struct AnimatedImageView: NSViewRepresentable {
+    let url: URL
+    let size: CGFloat
+
+    func makeNSView(context: Context) -> NSView {
+        let container = NSView(frame: NSRect(x: 0, y: 0, width: size, height: size))
+        container.wantsLayer = true
+        container.layer?.masksToBounds = true
+        container.layer?.cornerRadius = 6
+
+        let imageView = NSImageView(frame: container.bounds)
+        imageView.imageScaling = .scaleProportionallyUpOrDown
+        imageView.animates = true
+        imageView.canDrawSubviewsIntoLayer = true
+        imageView.autoresizingMask = [.width, .height]
+
+        container.addSubview(imageView)
+
+        // Fixed size constraints
+        container.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            container.widthAnchor.constraint(equalToConstant: size),
+            container.heightAnchor.constraint(equalToConstant: size),
+        ])
+
+        return container
+    }
+
+    func updateNSView(_ container: NSView, context: Context) {
+        guard let imageView = container.subviews.first as? NSImageView else { return }
+        imageView.image = NSImage(contentsOf: url)
+        imageView.animates = true
+    }
+}
 
 struct FloatingWidgetView: View {
     @Bindable var timer: TimerManager
+    var settings: SettingsManager
     @State private var isPulsing = false
+
+    private var widgetImageURL: URL? {
+        guard let path = settings.widgetImagePath else { return nil }
+        let url = URL(fileURLWithPath: path)
+        guard FileManager.default.fileExists(atPath: path) else { return nil }
+        return url
+    }
+
+    private var isGif: Bool {
+        widgetImageURL?.pathExtension.lowercased() == "gif"
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -29,11 +77,25 @@ struct FloatingWidgetView: View {
                     .textCase(.uppercase)
             }
 
+            // Custom image
+            if let imageURL = widgetImageURL {
+                if isGif {
+                    AnimatedImageView(url: imageURL, size: 36)
+                        .frame(width: 36, height: 36)
+                } else {
+                    Image(nsImage: NSImage(contentsOf: imageURL) ?? NSImage())
+                        .resizable()
+                        .aspectRatio(contentMode: .fit)
+                        .frame(width: 36, height: 36)
+                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                }
+            }
+
             Spacer()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .frame(width: 200, height: 60)
+        .frame(width: widgetImageURL != nil ? 250 : 200, height: 60)
         .background {
             RoundedRectangle(cornerRadius: 30)
                 .fill(.ultraThinMaterial)

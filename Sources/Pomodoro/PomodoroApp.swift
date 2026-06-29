@@ -40,7 +40,7 @@ struct PomodoroApp: App {
                     if panelController == nil {
                         panelController = FloatingPanelController()
                     }
-                    panelController?.show(timerManager: timerManager)
+                    panelController?.show(timerManager: timerManager, settings: settingsManager)
                 } else {
                     panelController?.close()
                 }

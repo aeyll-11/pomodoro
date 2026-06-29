@@ -20,6 +20,11 @@ mkdir -p "$CONTENTS/Resources"
 
 cp "$BUILD_DIR/Pomodoro" "$MACOS/Pomodoro"
 
+# Copy app icon if exists
+if [ -f "$PROJECT_DIR/Sources/Pomodoro/AppIcon.icns" ]; then
+    cp "$PROJECT_DIR/Sources/Pomodoro/AppIcon.icns" "$CONTENTS/Resources/AppIcon.icns"
+fi
+
 cat > "$CONTENTS/Info.plist" << 'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -37,6 +42,8 @@ cat > "$CONTENTS/Info.plist" << 'PLIST'
     <string>1.0</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>LSUIElement</key>
     <true/>
     <key>LSMinimumSystemVersion</key>

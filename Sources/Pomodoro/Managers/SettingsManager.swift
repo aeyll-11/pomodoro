@@ -28,6 +28,10 @@ final class SettingsManager {
         didSet { defaults.set(flashEnabled, forKey: "flashEnabled") }
     }
 
+    var widgetImagePath: String? {
+        didSet { defaults.set(widgetImagePath, forKey: "widgetImagePath") }
+    }
+
     var activePreset: TimerPreset {
         if TimerPreset.allPresets.contains(selectedPreset) {
             return selectedPreset
@@ -51,6 +55,7 @@ final class SettingsManager {
         self.soundEnabled = defaults.object(forKey: "soundEnabled") as? Bool ?? true
         self.notificationEnabled = defaults.object(forKey: "notificationEnabled") as? Bool ?? true
         self.flashEnabled = defaults.object(forKey: "flashEnabled") as? Bool ?? true
+        self.widgetImagePath = defaults.string(forKey: "widgetImagePath")
     }
 
     private func save(_ key: String, _ value: TimerPreset) {

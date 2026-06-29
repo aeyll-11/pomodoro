@@ -6,14 +6,14 @@ final class FloatingPanelController {
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
-    func show(timerManager: TimerManager) {
+    func show(timerManager: TimerManager, settings: SettingsManager) {
         if let panel {
             panel.orderFront(nil)
             return
         }
 
         let hostingView = NSHostingView(
-            rootView: FloatingWidgetView(timer: timerManager)
+            rootView: FloatingWidgetView(timer: timerManager, settings: settings)
         )
 
         let panel = NSPanel(

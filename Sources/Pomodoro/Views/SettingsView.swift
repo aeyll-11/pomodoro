@@ -1,5 +1,6 @@
 import SwiftUI
 import ServiceManagement
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Bindable var settings: SettingsManager
@@ -63,6 +64,34 @@ struct SettingsView: View {
                 Toggle("System Notifications", isOn: $settings.notificationEnabled)
                 Toggle("Sound", isOn: $settings.soundEnabled)
                 Toggle("Visual Flash", isOn: $settings.flashEnabled)
+            }
+
+            Section("Widget Image") {
+                HStack {
+                    if let path = settings.widgetImagePath {
+                        Text(URL(fileURLWithPath: path).lastPathComponent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer()
+                        Button("Remove") {
+                            settings.widgetImagePath = nil
+                        }
+                        .foregroundStyle(.red)
+                    } else {
+                        Text("No image selected")
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                    }
+                    Button("Choose...") {
+                        let panel = NSOpenPanel()
+                        panel.allowedContentTypes = [.png, .gif, .jpeg]
+                        panel.allowsMultipleSelection = false
+                        panel.canChooseDirectories = false
+                        if panel.runModal() == .OK, let url = panel.url {
+                            settings.widgetImagePath = url.path
+                        }
+                    }
+                }
             }
 
             Section("Behavior") {
