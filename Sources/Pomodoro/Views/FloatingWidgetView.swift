@@ -39,6 +39,7 @@ struct AnimatedImageView: NSViewRepresentable {
 struct FloatingWidgetView: View {
     @Bindable var timer: TimerManager
     var settings: SettingsManager
+    var tasks: TaskManager
     @State private var isPulsing = false
 
     private var widgetImageURL: URL? {
@@ -71,6 +72,14 @@ struct FloatingWidgetView: View {
                 Text(TimeFormatting.format(seconds: timer.remainingSeconds))
                     .font(.system(size: 18, weight: .medium, design: .monospaced))
                     .foregroundStyle(.primary)
+                if let current = tasks.currentTask {
+                    Text(current.title)
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: 90, alignment: .leading)
+                }
                 Text(timer.phase.label)
                     .font(.system(size: 10))
                     .foregroundStyle(timer.phase.color)
