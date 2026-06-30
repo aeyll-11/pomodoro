@@ -96,12 +96,14 @@ struct SettingsView: View {
 
             Section("Behavior") {
                 Toggle("Auto-advance to next phase", isOn: $settings.autoAdvance)
-                Toggle("Launch at Login", isOn: Binding(
-                    get: { SMAppService.mainApp.status == .enabled },
-                    set: { enabled in
-                        try? enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
-                    }
-                ))
+                if Bundle.main.bundleIdentifier != nil {
+                    Toggle("Launch at Login", isOn: Binding(
+                        get: { SMAppService.mainApp.status == .enabled },
+                        set: { enabled in
+                            try? enabled ? SMAppService.mainApp.register() : SMAppService.mainApp.unregister()
+                        }
+                    ))
+                }
             }
         }
         .formStyle(.grouped)

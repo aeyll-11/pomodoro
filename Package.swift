@@ -7,7 +7,9 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "Pomodoro",
-            path: "Sources/Pomodoro"
+            path: "Sources/Pomodoro",
+            exclude: ["AppIcon.icns"],
+            resources: [.copy("icon.png")]
         ),
         .testTarget(
             name: "PomodoroTests",

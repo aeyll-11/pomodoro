@@ -9,7 +9,14 @@ final class NotificationManager {
         self.settings = settings
     }
 
+    // UserNotifications APIs crash with "bundleProxyForCurrentProcess is nil"
+    // when the process has no app bundle (e.g. run as a raw executable from Xcode).
+    private var isBundled: Bool {
+        Bundle.main.bundleIdentifier != nil
+    }
+
     func requestPermission() {
+        guard isBundled else { return }
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
@@ -23,6 +30,7 @@ final class NotificationManager {
     }
 
     private func sendSystemNotification(phase: TimerPhase, nextPhase: TimerPhase) {
+        guard isBundled else { return }
         let content = UNMutableNotificationContent()
         content.title = "\(phase.label) Complete"
         content.body = "Time for \(nextPhase.label)"
