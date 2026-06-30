@@ -6,18 +6,18 @@ final class FloatingPanelController {
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
-    func show(timerManager: TimerManager, settings: SettingsManager) {
+    func show(timerManager: TimerManager, settings: SettingsManager, tasks: TaskManager) {
         if let panel {
             panel.orderFront(nil)
             return
         }
 
         let hostingView = NSHostingView(
-            rootView: FloatingWidgetView(timer: timerManager, settings: settings)
+            rootView: FloatingWidgetView(timer: timerManager, settings: settings, tasks: tasks)
         )
 
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 200, height: 60),
+            contentRect: NSRect(x: 0, y: 0, width: 200, height: 78),
             styleMask: [.nonactivatingPanel, .hudWindow],
             backing: .buffered,
             defer: false

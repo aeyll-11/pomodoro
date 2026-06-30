@@ -4,6 +4,7 @@ import SwiftData
 struct MenuBarView: View {
     @Bindable var timer: TimerManager
     @Bindable var settings: SettingsManager
+    @Bindable var tasks: TaskManager
     @Environment(\.modelContext) private var modelContext
     @Query(
         filter: #Predicate<PomodoroSession> { session in
@@ -14,6 +15,7 @@ struct MenuBarView: View {
     ) private var allWorkSessions: [PomodoroSession]
 
     var showWidget: Binding<Bool>
+    @State private var newTaskTitle = ""
 
     private var todayCount: Int {
         let calendar = Calendar.current
@@ -76,6 +78,85 @@ struct MenuBarView: View {
             Text("Today: \(todayCount) pomodoros")
                 .font(.caption)
                 .foregroundStyle(.secondary)
+
+            Divider()
+
+            // Tasks
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Tasks")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+
+                TextField("Add task…", text: $newTaskTitle)
+                    .textFieldStyle(.roundedBorder)
+                    .controlSize(.small)
+                    .onSubmit {
+                        tasks.add(newTaskTitle)
+                        newTaskTitle = ""
+                    }
+
+                if !tasks.activeTasks.isEmpty {
+                    ScrollView {
+                        VStack(spacing: 2) {
+                            ForEach(tasks.activeTasks) { task in
+                                HStack(spacing: 6) {
+                                    Button {
+                                        tasks.toggleDone(task)
+                                    } label: {
+                                        Image(systemName: "circle")
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    Text(task.title)
+                                        .font(.caption)
+                                        .fontWeight(task.isCurrent ? .bold : .regular)
+                                        .foregroundStyle(task.isCurrent ? Color.accentColor : .primary)
+                                        .lineLimit(1)
+
+                                    Spacer()
+                                }
+                                .contentShape(Rectangle())
+                                .onTapGesture { tasks.setCurrent(task) }
+                                .contextMenu {
+                                    Button("Delete", role: .destructive) {
+                                        tasks.delete(task)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    .frame(maxHeight: 120)
+                }
+
+                if !tasks.doneTasks.isEmpty {
+                    DisclosureGroup("Done (\(tasks.doneTasks.count))") {
+                        VStack(spacing: 2) {
+                            ForEach(tasks.doneTasks) { task in
+                                HStack(spacing: 6) {
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(.secondary)
+                                    Text(task.title)
+                                        .font(.caption)
+                                        .strikethrough()
+                                        .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                    Spacer()
+                                }
+                                .contextMenu {
+                                    Button("Delete", role: .destructive) {
+                                        tasks.delete(task)
+                                    }
+                                }
+                            }
+                            Button("Clear completed") { tasks.clearCompleted() }
+                                .buttonStyle(.plain)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+                    }
+                    .font(.caption)
+                }
+            }
 
             Divider()
 
