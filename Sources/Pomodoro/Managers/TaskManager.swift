@@ -4,7 +4,7 @@ import SwiftData
 @Observable
 final class TaskManager {
     private let context: ModelContext
-    private(set) var tasks: [TaskItem] = []
+    private var tasks: [TaskItem] = []
 
     init(container: ModelContainer) {
         self.context = ModelContext(container)
@@ -51,7 +51,7 @@ final class TaskManager {
 
     func setCurrent(_ task: TaskItem) {
         guard !task.isDone else { return }
-        for t in tasks { t.isCurrent = (t.id == task.id) }
+        for t in tasks where !t.isDone { t.isCurrent = (t.id == task.id) }
         save()
         reload()
     }
