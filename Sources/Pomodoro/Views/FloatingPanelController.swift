@@ -17,7 +17,7 @@ final class FloatingPanelController {
         )
 
         let panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: 200, height: 60),
+            contentRect: NSRect(x: 0, y: 0, width: 200, height: 78),
             styleMask: [.nonactivatingPanel, .hudWindow],
             backing: .buffered,
             defer: false

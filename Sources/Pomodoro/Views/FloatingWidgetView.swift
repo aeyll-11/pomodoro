@@ -104,7 +104,7 @@ struct FloatingWidgetView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .frame(width: widgetImageURL != nil ? 250 : 200, height: 60)
+        .frame(width: widgetImageURL != nil ? 250 : 200, height: 78)
         .background {
             RoundedRectangle(cornerRadius: 30)
                 .fill(.ultraThinMaterial)
