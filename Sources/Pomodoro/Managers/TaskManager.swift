@@ -2,37 +2,36 @@ import Foundation
 import SwiftData
 
 @Observable
+@MainActor
 final class TaskManager {
     private let context: ModelContext
-    private var tasks: [TaskItem] = []
+
+    // Stored (not computed) so SwiftUI — including the MenuBarExtra window —
+    // reliably re-renders when they change. reload() recomputes all three.
+    private(set) var activeTasks: [TaskItem] = []
+    private(set) var doneTasks: [TaskItem] = []
+    private(set) var currentTask: TaskItem?
 
     init(container: ModelContainer) {
-        self.context = ModelContext(container)
+        // Use the container's main context (the same one MenuBarView's @Query
+        // observes) so panel mutations refresh the list immediately.
+        self.context = container.mainContext
         reload()
     }
 
-    var activeTasks: [TaskItem] {
-        tasks.filter { !$0.isDone }.sorted { $0.order < $1.order }
-    }
-
-    var doneTasks: [TaskItem] {
-        tasks.filter { $0.isDone }
-            .sorted { ($0.completedDate ?? .distantPast) > ($1.completedDate ?? .distantPast) }
-    }
-
-    var currentTask: TaskItem? {
-        tasks.first { $0.isCurrent && !$0.isDone }
-    }
-
     func reload() {
-        tasks = (try? context.fetch(FetchDescriptor<TaskItem>())) ?? []
+        let all = (try? context.fetch(FetchDescriptor<TaskItem>())) ?? []
+        activeTasks = all.filter { !$0.isDone }.sorted { $0.order < $1.order }
+        doneTasks = all.filter { $0.isDone }
+            .sorted { ($0.completedDate ?? .distantPast) > ($1.completedDate ?? .distantPast) }
+        currentTask = all.first { $0.isCurrent && !$0.isDone }
     }
 
     func add(_ title: String) {
         let trimmed = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
-        let nextOrder = (tasks.map(\.order).max() ?? -1) + 1
-        context.insert(TaskItem(title: trimmed, order: nextOrder))
+        let maxOrder = (activeTasks + doneTasks).map(\.order).max() ?? -1
+        context.insert(TaskItem(title: trimmed, order: maxOrder + 1))
         save()
         reload()
     }
@@ -51,13 +50,13 @@ final class TaskManager {
 
     func setCurrent(_ task: TaskItem) {
         guard !task.isDone else { return }
-        for t in tasks where !t.isDone { t.isCurrent = (t.id == task.id) }
+        for t in activeTasks { t.isCurrent = (t.id == task.id) }
         save()
         reload()
     }
 
     func clearCompleted() {
-        for t in tasks where t.isDone { context.delete(t) }
+        for t in doneTasks { context.delete(t) }
         save()
         reload()
     }

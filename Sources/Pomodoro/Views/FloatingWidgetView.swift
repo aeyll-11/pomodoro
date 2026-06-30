@@ -72,19 +72,22 @@ struct FloatingWidgetView: View {
                 Text(TimeFormatting.format(seconds: timer.remainingSeconds))
                     .font(.system(size: 18, weight: .medium, design: .monospaced))
                     .foregroundStyle(.primary)
-                if let current = tasks.currentTask {
-                    Text(current.title)
+                if let widgetTask = tasks.activeTasks.first {
+                    Text(widgetTask.title)
                         .font(.system(size: 9))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .frame(maxWidth: 90, alignment: .leading)
+                        .id(widgetTask.id)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
                 }
                 Text(timer.phase.label)
                     .font(.system(size: 10))
                     .foregroundStyle(timer.phase.color)
                     .textCase(.uppercase)
             }
+            .animation(.snappy, value: tasks.activeTasks.first?.id)
 
             // Custom image
             if let imageURL = widgetImageURL {

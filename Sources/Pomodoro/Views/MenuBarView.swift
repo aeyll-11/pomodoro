@@ -13,14 +13,29 @@ struct MenuBarView: View {
         sort: \PomodoroSession.startDate,
         order: .reverse
     ) private var allWorkSessions: [PomodoroSession]
+    @Query(sort: \TaskItem.order, order: .forward) private var allTasks: [TaskItem]
 
     var showWidget: Binding<Bool>
     @State private var newTaskTitle = ""
+
+    private var activeTasks: [TaskItem] {
+        allTasks.filter { !$0.isDone }
+    }
+
+    private var doneTasks: [TaskItem] {
+        allTasks.filter { $0.isDone }
+            .sorted { ($0.completedDate ?? .distantPast) > ($1.completedDate ?? .distantPast) }
+    }
 
     private var todayCount: Int {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: Date())
         return allWorkSessions.filter { $0.startDate >= startOfDay }.count
+    }
+
+    private func addTask() {
+        tasks.add(newTaskTitle)
+        newTaskTitle = ""
     }
 
     var body: some View {
@@ -87,21 +102,29 @@ struct MenuBarView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
-                TextField("Add task…", text: $newTaskTitle)
-                    .textFieldStyle(.roundedBorder)
-                    .controlSize(.small)
-                    .onSubmit {
-                        tasks.add(newTaskTitle)
-                        newTaskTitle = ""
-                    }
+                HStack(spacing: 4) {
+                    TextField("Add task…", text: $newTaskTitle)
+                        .textFieldStyle(.roundedBorder)
+                        .controlSize(.small)
+                        .onSubmit { addTask() }
 
-                if !tasks.activeTasks.isEmpty {
+                    Button {
+                        addTask()
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .disabled(newTaskTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+
+                if !activeTasks.isEmpty {
                     ScrollView {
                         VStack(spacing: 2) {
-                            ForEach(tasks.activeTasks) { task in
+                            ForEach(activeTasks) { task in
                                 HStack(spacing: 6) {
                                     Button {
-                                        tasks.toggleDone(task)
+                                        withAnimation(.snappy) { tasks.toggleDone(task) }
                                     } label: {
                                         Image(systemName: "circle")
                                     }
@@ -116,22 +139,23 @@ struct MenuBarView: View {
                                     Spacer()
                                 }
                                 .contentShape(Rectangle())
-                                .onTapGesture { tasks.setCurrent(task) }
+                                .onTapGesture { withAnimation(.snappy) { tasks.setCurrent(task) } }
                                 .contextMenu {
                                     Button("Delete", role: .destructive) {
-                                        tasks.delete(task)
+                                        withAnimation(.snappy) { tasks.delete(task) }
                                     }
                                 }
+                                .transition(.move(edge: .leading).combined(with: .opacity))
                             }
                         }
                     }
-                    .frame(maxHeight: 120)
+                    .frame(height: min(CGFloat(activeTasks.count) * 22 + 4, 132))
                 }
 
-                if !tasks.doneTasks.isEmpty {
-                    DisclosureGroup("Done (\(tasks.doneTasks.count))") {
+                if !doneTasks.isEmpty {
+                    DisclosureGroup("Done (\(doneTasks.count))") {
                         VStack(spacing: 2) {
-                            ForEach(tasks.doneTasks) { task in
+                            ForEach(doneTasks) { task in
                                 HStack(spacing: 6) {
                                     Image(systemName: "checkmark.circle.fill")
                                         .foregroundStyle(.secondary)
@@ -148,10 +172,12 @@ struct MenuBarView: View {
                                     }
                                 }
                             }
-                            Button("Clear completed") { tasks.clearCompleted() }
-                                .buttonStyle(.plain)
-                                .font(.caption)
-                                .foregroundStyle(.red)
+                            Button("Clear completed") {
+                                withAnimation(.snappy) { tasks.clearCompleted() }
+                            }
+                            .buttonStyle(.plain)
+                            .font(.caption)
+                            .foregroundStyle(.red)
                         }
                     }
                     .font(.caption)

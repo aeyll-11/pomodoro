@@ -2,6 +2,31 @@
 
 A simple Pomodoro timer that lives in your Mac's menu bar. Work in focused sprints, take breaks, and keep track of how much you get done each day.
 
+Requires macOS 14 (Sonoma) or later.
+
+## Build & Install
+
+Build the app bundle and copy it to your Applications folder:
+
+```bash
+# 1. Build the .app bundle
+./scripts/build-app.sh
+
+# 2. Install to Applications
+cp -R .build/Pomodoro.app /Applications/
+
+# 3. Launch
+open /Applications/Pomodoro.app
+```
+
+Now it's in Launchpad and Finder like any other app. To have it start automatically, open **Settings → Behavior → Launch at Login**.
+
+To run without installing (just try it):
+
+```bash
+open .build/Pomodoro.app
+```
+
 ## Getting Started
 
 Open the app — the timer appears in your menu bar (top-right of the screen). There's no Dock icon; click the menu bar item any time to open the panel.

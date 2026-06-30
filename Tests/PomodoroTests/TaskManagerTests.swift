@@ -4,6 +4,7 @@ import Testing
 @testable import Pomodoro
 
 @Suite("TaskManager")
+@MainActor
 struct TaskManagerTests {
     func makeManager() throws -> TaskManager {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
